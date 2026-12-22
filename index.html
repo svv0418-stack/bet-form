@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow">
+<title>산 픽 기록</title><script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root{--bg:var(--tg-theme-secondary-bg-color,#f3f4f6);--card:var(--tg-theme-bg-color,#fff);--ink:var(--tg-theme-text-color,#111827);--sub:var(--tg-theme-hint-color,#6b7280);--btn:var(--tg-theme-button-color,#2563eb);--btnt:var(--tg-theme-button-text-color,#fff);--line:rgba(128,128,128,.25);--cell:rgba(128,128,128,.14)}
+*{box-sizing:border-box}body{margin:0;padding:14px 12px 96px;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;word-break:keep-all}
+h1{font-size:20px;margin:0}p{margin:2px 0 14px;color:var(--sub);font-size:14px}
+.c{background:var(--card);border-radius:14px;padding:12px 14px;margin:0 0 10px;border:2px solid transparent}.c.on{border-color:var(--btn)}
+.h{display:flex;align-items:center;gap:12px;cursor:pointer}.h>div{flex:1}.h b{font-size:17px}.h small{display:block;color:var(--sub);font-size:13px}
+input[type=checkbox]{width:26px;height:26px;flex:none;accent-color:var(--btn)}
+.f{display:none;border-top:1px solid var(--line);margin-top:10px;padding-top:10px}.on .f{display:block}
+.r{display:flex;align-items:center;gap:8px;margin:8px 0}.r>span{width:52px;flex:none;color:var(--sub);font-size:14px}
+input.i,select{flex:1;min-width:0;font:inherit;font-weight:700;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--cell);color:var(--ink);text-align:right}
+.q{display:flex;gap:6px;margin:0 0 4px 60px}.q button,.sg button{flex:1;border:0;border-radius:9px;padding:8px 0;font:inherit;font-size:14px;background:var(--cell);color:var(--ink)}.sg{display:flex;gap:6px;flex:1}.sg .a{background:var(--btn);color:var(--btnt);font-weight:700}
+.o{font-size:14px;margin-top:8px;color:var(--sub)}.o b{color:var(--ink)}.g{color:#16a34a!important}.w{color:#dc2626!important}
+.s{position:fixed;left:0;right:0;bottom:0;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:var(--bg);border-top:1px solid var(--line)}.s button{width:100%;border:0;border-radius:12px;padding:14px;font:inherit;font-weight:800;background:var(--btn);color:var(--btnt)}.s button:disabled{opacity:.4}
+</style></head><body>
+<h1>산 픽 기록</h1><p>산 픽을 체크하고, 베트맨에서 본 배당과 금액을 넣으세요. 비워 두면 예상 배당으로 계산해요.</p>
+<div id="L"></div>
+<div class="c" id="K" style="display:none"><label class="h"><div><b>한 장에 묶어서 샀어요 (조합)</b><small>체크한 픽을 모두 맞혀야 적중</small></div><input type="checkbox" id="kc"></label>
+<div class="f"><div class="r"><span>총 배당</span><input class="i" id="ko" inputmode="decimal"></div><div class="r"><span>금액</span><input class="i" id="ks" inputmode="numeric" placeholder="원"></div><div class="q" data-t="ks"></div><div class="o" id="kr"></div></div></div>
+<div class="s"><button id="S" disabled>산 픽을 체크하세요</button></div>
+<script>
+// 이 페이지에는 픽 정보가 없음: 주소의 # 뒤(내 텔레그램 메시지 안)에서만 읽고, 저장은 텔레그램이 내 봇에게만 전달
+var T=window.Telegram&&Telegram.WebApp,P=[],U=[],$=function(i){return document.getElementById(i)},el=function(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+try{var h=(location.hash.slice(1).split('&')[0]||'').replace(/-/g,'+').replace(/_/g,'/');P=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(h),function(c){return c.charCodeAt(0)})))}catch(e){P=[]}
+function od(v){v=parseFloat(String(v).replace(',','.'));return v>=1.01&&v<=1000?Math.round(v*100)/100:null}
+function won(v){v=parseInt(String(v).replace(/[^0-9]/g,''),10);return v>=100&&v<=100000?v:null}
+function fmt(i){var v=parseInt(i.value.replace(/[^0-9]/g,''),10);i.value=v?v.toLocaleString():''}
+function chips(box,inp){[['5천',5000],['1만',10000],['2만',20000],['5만',50000]].forEach(function(a){var b=el('button','',a[0]);b.type='button';b.onclick=function(){inp.value=a[1].toLocaleString();up()};box.appendChild(b)})}
+P.forEach(function(p){
+var c=el('div','c'),l=el('label','h'),d=el('div'),ck=el('input');ck.type='checkbox';d.appendChild(el('b','',p.n+'. '+p.t));d.appendChild(el('small','',p.v));l.appendChild(d);l.appendChild(ck);c.appendChild(l);
+var f=el('div','f'),u={p:p,c:c,ck:ck,hc:0},r;
+if(p.h){r=el('div','r');r.appendChild(el('span','','종류'));var g=el('div','sg');[p.b,p.h.b].forEach(function(t,i){var b=el('button',i?'':'a',t);b.type='button';b.onclick=function(){u.hc=i;[].forEach.call(g.children,function(x,j){x.className=j==i?'a':''});up()};g.appendChild(b)});r.appendChild(g);f.appendChild(r)}
+else{r=el('div','r');r.appendChild(el('span','','종류'));r.appendChild(el('b','',p.b));f.appendChild(r)}
+if(p.l){r=el('div','r');r.appendChild(el('span','','기준점'));u.l=el('select');for(var v=1.5;v<=5.5;v+=.5){var o=el('option','',v+'골');o.value=v;if(v==p.l)o.selected=true;u.l.appendChild(o)}r.appendChild(u.l);f.appendChild(r)}
+r=el('div','r');r.appendChild(el('span','','배당'));u.o=el('input','i');u.o.inputMode='decimal';r.appendChild(u.o);f.appendChild(r);
+u.sr=el('div');r=el('div','r');r.appendChild(el('span','','금액'));u.s=el('input','i');u.s.inputMode='numeric';u.s.placeholder='원';r.appendChild(u.s);u.sr.appendChild(r);var q=el('div','q');chips(q,u.s);u.sr.appendChild(q);f.appendChild(u.sr);
+u.x=el('div','o');f.appendChild(u.x);c.appendChild(f);$('L').appendChild(c);U.push(u);
+ck.onchange=up;u.o.oninput=up;u.s.oninput=function(){fmt(u.s);up()};if(u.l)u.l.onchange=up;
+});
+if(!P.length)$('L').appendChild(el('div','c','기록할 픽이 없어요. 텔레그램에서 가장 최근 리포트의 버튼으로 열어 주세요.'));
+chips(document.querySelector('[data-t=ks]'),$('ks'));$('kc').onchange=up;$('ko').oninput=up;$('ks').oninput=function(){fmt($('ks'));up()};
+function info(x,o,s,f,e){x.textContent='';var a=[],q=o||e;if(s&&q)a.push(['맞으면 '+Math.floor(s*q).toLocaleString()+'원'+(o?'':' (예상)')]);if(q&&f)a.push(['100원당 '+Math.round(100*q/f)+'원 예상']);a.forEach(function(t,i){if(i)x.appendChild(document.createTextNode(' · '));x.appendChild(el('b','',t[0]))})}
+function up(){
+var on=U.filter(function(u){return u.ck.checked}),k=on.length>1&&$('kc').checked,F=1,E=1;$('K').style.display=on.length>1?'':'none';$('K').classList.toggle('on',k);
+U.forEach(function(u){var z=u.hc?u.p.h:u.p,moved=u.l&&+u.l.value!=u.p.l,f=moved?null:z.f,e=moved?null:z.e;u.c.classList.toggle('on',u.ck.checked);u.o.placeholder=e?'예상 '+e.toFixed(2):'배당';u.sr.style.display=k?'none':'';u.o.parentNode.style.display=k?'none':'';if(u.ck.checked){F*=f||NaN;E*=e||NaN}
+k?u.x.textContent='':info(u.x,od(u.o.value),won(u.s.value),f,e)});
+if(k){$('ko').placeholder=E?'예상 '+E.toFixed(2):'배당';info($('kr'),od($('ko').value),won($('ks').value),F||null,E||null)}
+var bad=k?[[$('ko'),od],[$('ks'),won]]:[];if(!k)on.forEach(function(u){bad.push([u.o,od],[u.s,won])});var er=bad.some(function(a){return a[0].value&&!a[1](a[0].value)});
+$('S').disabled=!on.length||er;$('S').textContent=er?'배당(1.01 이상)이나 금액(100원~10만원)을 확인하세요':on.length?(k?'조합 1장 저장':on.length+'개 저장'):'산 픽을 체크하세요';
+}
+$('S').onclick=function(){
+var on=U.filter(function(u){return u.ck.checked}),k=on.length>1&&$('kc').checked;
+var d={b:on.map(function(u){return[(u.hc?u.p.h:u.p).c,k?null:od(u.o.value),k?null:won(u.s.value),u.l?+u.l.value:null]})};if(k)d.c=[od($('ko').value),won($('ks').value)];
+T.sendData(JSON.stringify(d));
+};
+up();if(T){T.ready();T.expand()}
+</script></body></html>
