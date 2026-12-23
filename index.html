@@ -15,7 +15,7 @@ input.i,select{flex:1;min-width:0;font:inherit;font-weight:700;padding:10px 12px
 .o{font-size:14px;margin-top:8px;color:var(--sub)}.o b{color:var(--ink)}.g{color:#16a34a!important}.w{color:#dc2626!important}
 .s{position:fixed;left:0;right:0;bottom:0;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:var(--bg);border-top:1px solid var(--line)}.s button{width:100%;border:0;border-radius:12px;padding:14px;font:inherit;font-weight:800;background:var(--btn);color:var(--btnt)}.s button:disabled{opacity:.4}
 </style></head><body>
-<h1>산 픽 기록</h1><p>산 픽을 체크하고, 베트맨에서 본 배당과 금액을 넣으세요. 비워 두면 예상 배당으로 계산해요.</p>
+<h1>산 픽 기록</h1><p>산 픽을 체크하고 금액을 고르세요. 배당은 비워 두면 칸에 보이는 값으로 계산해요.</p>
 <div id="L"></div>
 <div class="c" id="K" style="display:none"><label class="h"><div><b>한 장에 묶어서 샀어요 (조합)</b><small>체크한 픽을 모두 맞혀야 적중</small></div><input type="checkbox" id="kc"></label>
 <div class="f"><div class="r"><span>총 배당</span><input class="i" id="ko" inputmode="decimal"></div><div class="r"><span>금액</span><input class="i" id="ks" inputmode="numeric" placeholder="원"></div><div class="q" data-t="ks"></div><div class="o" id="kr"></div></div></div>
@@ -41,12 +41,12 @@ ck.onchange=up;u.o.oninput=up;u.s.oninput=function(){fmt(u.s);up()};if(u.l)u.l.o
 });
 if(!P.length)$('L').appendChild(el('div','c','기록할 픽이 없어요. 텔레그램에서 가장 최근 리포트의 버튼으로 열어 주세요.'));
 chips(document.querySelector('[data-t=ks]'),$('ks'));$('kc').onchange=up;$('ko').oninput=up;$('ks').oninput=function(){fmt($('ks'));up()};
-function info(x,o,s,f,e){x.textContent='';var a=[],q=o||e;if(s&&q)a.push(['맞으면 '+Math.floor(s*q).toLocaleString()+'원'+(o?'':' (예상)')]);if(q&&f)a.push(['100원당 '+Math.round(100*q/f)+'원 예상']);a.forEach(function(t,i){if(i)x.appendChild(document.createTextNode(' · '));x.appendChild(el('b','',t[0]))})}
+function info(x,o,s,f,e,z){x.textContent='';var a=[],q=o||e;if(s&&q)a.push(['맞으면 '+Math.floor(s*q).toLocaleString()+'원'+(o||z?'':' (예상)')]);if(q&&f)a.push(['100원당 '+Math.round(100*q/f)+'원 예상']);a.forEach(function(t,i){if(i)x.appendChild(document.createTextNode(' · '));x.appendChild(el('b','',t[0]))})}
 function up(){
-var on=U.filter(function(u){return u.ck.checked}),k=on.length>1&&$('kc').checked,F=1,E=1;$('K').style.display=on.length>1?'':'none';$('K').classList.toggle('on',k);
-U.forEach(function(u){var z=u.hc?u.p.h:u.p,moved=u.l&&+u.l.value!=u.p.l,f=moved?null:z.f,e=moved?null:z.e;u.c.classList.toggle('on',u.ck.checked);u.o.placeholder=e?'예상 '+e.toFixed(2):'배당';u.sr.style.display=k?'none':'';u.o.parentNode.style.display=k?'none':'';if(u.ck.checked){F*=f||NaN;E*=e||NaN}
-k?u.x.textContent='':info(u.x,od(u.o.value),won(u.s.value),f,e)});
-if(k){$('ko').placeholder=E?'예상 '+E.toFixed(2):'배당';info($('kr'),od($('ko').value),won($('ks').value),F||null,E||null)}
+var on=U.filter(function(u){return u.ck.checked}),k=on.length>1&&$('kc').checked,F=1,E=1,R=1;$('K').style.display=on.length>1?'':'none';$('K').classList.toggle('on',k);
+U.forEach(function(u){var z=u.hc?u.p.h:u.p,moved=u.l&&+u.l.value!=u.p.l,f=moved?null:z.f,e=moved?null:z.e;u.c.classList.toggle('on',u.ck.checked);u.o.placeholder=e?(z.r?'실제 ':'예상 ')+e.toFixed(2):'배당';u.sr.style.display=k?'none':'';u.o.parentNode.style.display=k?'none':'';if(u.ck.checked){F*=f||NaN;E*=e||NaN;R=R&&z.r}
+k?u.x.textContent='':info(u.x,od(u.o.value),won(u.s.value),f,e,z.r)});
+if(k){$('ko').placeholder=E?(R?'실제 ':'예상 ')+E.toFixed(2):'배당';info($('kr'),od($('ko').value),won($('ks').value),F||null,E||null,R)}
 var bad=k?[[$('ko'),od],[$('ks'),won]]:[];if(!k)on.forEach(function(u){bad.push([u.o,od],[u.s,won])});var er=bad.some(function(a){return a[0].value&&!a[1](a[0].value)});
 $('S').disabled=!on.length||er;$('S').textContent=er?'배당(1.01 이상)이나 금액(100원~10만원)을 확인하세요':on.length?(k?'조합 1장 저장':on.length+'개 저장'):'산 픽을 체크하세요';
 }
