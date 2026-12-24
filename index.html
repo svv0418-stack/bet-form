@@ -46,7 +46,7 @@ function up(){
 var on=U.filter(function(u){return u.ck.checked}),k=on.length>1&&$('kc').checked,F=1,E=1,R=1;$('K').style.display=on.length>1?'':'none';$('K').classList.toggle('on',k);
 U.forEach(function(u){var z=u.hc?u.p.h:u.p,moved=u.l&&+u.l.value!=u.p.l,f=moved?null:z.f,e=moved?null:z.e;u.c.classList.toggle('on',u.ck.checked);u.o.placeholder=e?(z.r?'실제 ':'예상 ')+e.toFixed(2):'배당';u.sr.style.display=k?'none':'';u.o.parentNode.style.display=k?'none':'';if(u.ck.checked){F*=f||NaN;E*=e||NaN;R=R&&z.r}
 k?u.x.textContent='':info(u.x,od(u.o.value),won(u.s.value),f,e,z.r)});
-if(k){$('ko').placeholder=E?(R?'실제 ':'예상 ')+E.toFixed(2):'배당';info($('kr'),od($('ko').value),won($('ks').value),F||null,E||null,R)}
+if(k){if(E)E=Math.ceil(Math.floor(E*100+1e-6)/10-1e-9)/10;$('ko').placeholder=E?(R?'실제 ':'예상 ')+E.toFixed(2):'배당';info($('kr'),od($('ko').value),won($('ks').value),F||null,E||null,R)}
 var bad=k?[[$('ko'),od],[$('ks'),won]]:[];if(!k)on.forEach(function(u){bad.push([u.o,od],[u.s,won])});var er=bad.some(function(a){return a[0].value&&!a[1](a[0].value)});
 $('S').disabled=!on.length||er;$('S').textContent=er?'배당(1.01 이상)이나 금액(100원~10만원)을 확인하세요':on.length?(k?'조합 1장 저장':on.length+'개 저장'):'산 픽을 체크하세요';
 }
