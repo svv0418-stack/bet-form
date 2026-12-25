@@ -41,7 +41,7 @@ ck.onchange=up;u.o.oninput=up;u.s.oninput=function(){fmt(u.s);up()};if(u.l)u.l.o
 });
 if(!P.length)$('L').appendChild(el('div','c','기록할 픽이 없어요. 텔레그램에서 가장 최근 리포트의 버튼으로 열어 주세요.'));
 chips(document.querySelector('[data-t=ks]'),$('ks'));$('kc').onchange=up;$('ko').oninput=up;$('ks').oninput=function(){fmt($('ks'));up()};
-function info(x,o,s,f,e,z){x.textContent='';var a=[],q=o||e;if(s&&q)a.push(['맞으면 '+Math.floor(s*q).toLocaleString()+'원'+(o||z?'':' (예상)')]);if(q&&f)a.push(['100원당 '+Math.round(100*q/f)+'원 예상']);a.forEach(function(t,i){if(i)x.appendChild(document.createTextNode(' · '));x.appendChild(el('b','',t[0]))})}
+function info(x,o,s,f,e,z){x.textContent='';var a=[],q=o||e;if(s&&q)a.push(['맞으면 '+Math.floor(s*q).toLocaleString()+'원'+(o||z?'':' (예상)')]);if(q&&f)a.push(['예상 회수율 '+Math.round(100*q/f)+'%']);a.forEach(function(t,i){if(i)x.appendChild(document.createTextNode(' · '));x.appendChild(el('b','',t[0]))})}
 function up(){
 var on=U.filter(function(u){return u.ck.checked}),k=on.length>1&&$('kc').checked,F=1,E=1,R=1;$('K').style.display=on.length>1?'':'none';$('K').classList.toggle('on',k);
 U.forEach(function(u){var z=u.hc?u.p.h:u.p,moved=u.l&&+u.l.value!=u.p.l,f=moved?null:z.f,e=moved?null:z.e;u.c.classList.toggle('on',u.ck.checked);u.o.placeholder=e?(z.r?'실제 ':'예상 ')+e.toFixed(2):'배당';u.sr.style.display=k?'none':'';u.o.parentNode.style.display=k?'none':'';if(u.ck.checked){F*=f||NaN;E*=e||NaN;R=R&&z.r}
